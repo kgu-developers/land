@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react';
+import { render, screen, within } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import BlogPage, {
@@ -95,4 +95,165 @@ describe('blog route states', () => {
     getBlogPosts.mockResolvedValue({ status: 'ready', posts: [] });
     await expect(BlogPostPage({ params })).rejects.toThrow('NEXT_NOT_FOUND');
   });
+});
+
+it('retains Organization structured data on the blog index', async () => {
+  getBlogPosts.mockResolvedValue({ status: 'ready', posts: [] });
+  const { container } = render(
+    <SiteProvider>{await BlogPage({ searchParams })}</SiteProvider>,
+  );
+  expect(
+    JSON.parse(
+      container.querySelector('script[type="application/ld+json"]')
+        ?.textContent || '{}',
+    ),
+  ).toMatchObject({ '@type': 'Organization', name: 'kgu developers' });
+});
+
+describe('server role filters', () => {
+  const base = discussionToPost(discussionFixture)!;
+  const posts = [
+    ...Array.from({ length: 8 }, (_, i) => ({
+      ...base,
+      number: i + 1,
+      title: `FE post ${i + 1}`,
+      roles: ['FE', 'BE'] as ('FE' | 'BE')[],
+    })),
+    {
+      ...base,
+      number: 9,
+      title: 'BE news',
+      type: '소식' as const,
+      roles: ['BE'] as ('FE' | 'BE')[],
+    },
+    { ...base, number: 10, title: 'Legacy post', roles: [] },
+  ];
+  it('ANDs filters before pagination, carries both, resets only the page, and counts within role', async () => {
+    getBlogPosts.mockResolvedValue({ status: 'ready', posts });
+    render(
+      <SiteProvider>
+        {await BlogPage({
+          searchParams: Promise.resolve({
+            type: '개발',
+            role: 'FE',
+            page: '2',
+          }),
+        })}
+      </SiteProvider>,
+    );
+    expect(
+      screen.getByRole('heading', { name: 'FE post 7' }),
+    ).toBeInTheDocument();
+    expect(
+      screen.queryByRole('heading', { name: 'Legacy post' }),
+    ).not.toBeInTheDocument();
+    const roles = within(screen.getByRole('navigation', { name: '직군 필터' }));
+    expect(roles.getByRole('link', { name: 'FE' })).toHaveAttribute(
+      'aria-current',
+      'true',
+    );
+    expect(roles.getByRole('link', { name: 'BE' })).toHaveAttribute(
+      'href',
+      '/blog?type=%EA%B0%9C%EB%B0%9C&role=BE',
+    );
+    const types = within(
+      screen.getByRole('navigation', { name: '글 유형 필터' }),
+    );
+    expect(types.getByRole('link', { name: '소식 (0)' })).toHaveAttribute(
+      'href',
+      '/blog?type=%EC%86%8C%EC%8B%9D&role=FE',
+    );
+    expect(types.getByRole('link', { name: '전체 (8)' })).toHaveAttribute(
+      'href',
+      '/blog?role=FE',
+    );
+    expect(screen.getByRole('link', { name: '← 이전' })).toHaveAttribute(
+      'href',
+      '/blog?type=%EA%B0%9C%EB%B0%9C&role=FE',
+    );
+  });
+  it.each(['invalid', ['FE', 'BE']])(
+    'ignores invalid or repeated role %s',
+    async role => {
+      getBlogPosts.mockResolvedValue({ status: 'ready', posts });
+      render(
+        <SiteProvider>
+          {await BlogPage({
+            searchParams: Promise.resolve({ role, page: '2' }),
+          })}
+        </SiteProvider>,
+      );
+      expect(
+        screen.getByRole('heading', { name: 'Legacy post' }),
+      ).toBeInTheDocument();
+      expect(
+        within(screen.getByRole('navigation', { name: '직군 필터' })).getByRole(
+          'link',
+          { name: '전체' },
+        ),
+      ).toHaveAttribute('aria-current', 'true');
+    },
+  );
+  it('offers visible filters and useful guidance on no matches', async () => {
+    getBlogPosts.mockResolvedValue({ status: 'ready', posts });
+    render(
+      <SiteProvider>
+        {await BlogPage({
+          searchParams: Promise.resolve({ type: '소식', role: 'FE' }),
+        })}
+      </SiteProvider>,
+    );
+    expect(
+      screen.getByText('글 유형이나 직군 필터를 변경해 보세요.'),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole('navigation', { name: '직군 필터' }),
+    ).toBeInTheDocument();
+  });
+  it('renders role badges in shared card and detail metadata', async () => {
+    const post = { ...base, roles: ['FE', 'BE'] as ('FE' | 'BE')[] };
+    getBlogPosts.mockResolvedValue({ status: 'ready', posts: [post] });
+    const index = render(
+      <SiteProvider>{await BlogPage({ searchParams })}</SiteProvider>,
+    );
+    expect(index.container.querySelectorAll('.astryx-badge')).toHaveLength(2);
+    index.unmount();
+    const detail = render(
+      <SiteProvider>{await BlogPostPage({ params })}</SiteProvider>,
+    );
+    expect(
+      detail.container.querySelectorAll('header .astryx-badge'),
+    ).toHaveLength(2);
+    expect(screen.getByText('FE')).toBeInTheDocument();
+    expect(screen.getByText('BE')).toBeInTheDocument();
+  });
+});
+
+it('carries category and role on the next page and clears role independently', async () => {
+  const post = discussionToPost(discussionFixture)!;
+  getBlogPosts.mockResolvedValue({
+    status: 'ready',
+    posts: Array.from({ length: 7 }, (_, i) => ({
+      ...post,
+      number: i + 1,
+      roles: ['FE'],
+    })),
+  });
+  render(
+    <SiteProvider>
+      {await BlogPage({
+        searchParams: Promise.resolve({ type: '개발', role: 'FE' }),
+      })}
+    </SiteProvider>,
+  );
+  expect(screen.getByRole('link', { name: '다음 →' })).toHaveAttribute(
+    'href',
+    '/blog?type=%EA%B0%9C%EB%B0%9C&role=FE&page=2',
+  );
+  expect(
+    within(screen.getByRole('navigation', { name: '직군 필터' })).getByRole(
+      'link',
+      { name: '전체' },
+    ),
+  ).toHaveAttribute('href', '/blog?type=%EA%B0%9C%EB%B0%9C');
 });

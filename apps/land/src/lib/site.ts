@@ -1,5 +1,7 @@
 import type { Metadata } from 'next';
 
+export const applyUrl = 'https://forms.gle/M1bY16WLQYtC2Hdo6';
+
 export const teamName = 'kgu developers';
 export const description =
   'kgu developers는 경기대학교의 개발팀입니다. 함께 만들고, 배우고, 경험을 나눕니다.';

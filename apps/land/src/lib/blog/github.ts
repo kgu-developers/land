@@ -147,7 +147,7 @@ async function getMitigatedBlogPosts(config: Config): Promise<BlogPost[]> {
   // Credentials stay inside the closure and never enter a cache or process key.
   const getCachedPosts = unstable_cache(
     () => fetchBlogPosts(config),
-    ['blog-v1', config.owner, config.repo, config.category],
+    ['blog-v2', config.owner, config.repo, config.category],
     { revalidate: 300, tags: ['blog'] },
   );
   const state: RequestState = {};

@@ -8,13 +8,20 @@ export const introduction = style({
   flexDirection: 'column',
   gap: tokens.spacing[2],
 });
-export const filters = style({
+const filters = style({
   display: 'flex',
   flexWrap: 'wrap',
   justifyContent: 'center',
   gap: tokens.spacing[1],
-  marginBottom: tokens.spacing[10],
 });
+export const typeFilters = style([
+  filters,
+  { marginBottom: tokens.spacing[2] },
+]);
+export const roleFilters = style([
+  filters,
+  { marginBottom: tokens.spacing[10] },
+]);
 export const filter = style({
   display: 'inline-flex',
   alignItems: 'center',

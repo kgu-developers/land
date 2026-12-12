@@ -9,7 +9,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   if (!siteUrl) return [];
   const { posts } = await getBlogPosts();
   return [
-    ...['/', '/apply', '/blog'].map(path => ({
+    ...['/blog'].map(path => ({
       url: new URL(path, siteUrl).href,
     })),
     ...posts.map(post => ({

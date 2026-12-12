@@ -1,8 +1,8 @@
 import { expect, test } from '@playwright/test';
 
 test('public pages expose metadata', async ({ page }) => {
-  await page.goto('/');
-  await expect(page).toHaveTitle('kgu developers');
+  await page.goto('/blog');
+  await expect(page).toHaveTitle(/블로그/);
   await expect(page.locator('html')).toHaveAttribute('lang', 'ko');
 
   const script = page.locator('script[type="application/ld+json"]');

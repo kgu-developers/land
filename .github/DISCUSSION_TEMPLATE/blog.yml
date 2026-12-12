@@ -41,6 +41,17 @@ body:
       label: 태그
       description: 쉼표로 구분합니다. 최대 8개, 태그 하나당 30자 이내입니다.
       placeholder: Next.js, 협업, 회고
+  - type: dropdown
+    id: role
+    attributes:
+      label: 직군
+      description: 선택 항목입니다. 해당하는 직군이 없으면 비워 두세요.
+      options:
+        - FE
+        - BE
+        - 'FE, BE'
+    validations:
+      required: false
   - type: textarea
     id: content
     attributes:

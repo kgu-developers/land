@@ -6,31 +6,7 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 
 import * as styles from './SiteHeader.css';
-import { teamName } from '../../lib/site';
-
-export const headerActions = {
-  search: () => {
-    /* TODO(KD3-337): 검색 트리거 연결 */
-  },
-  theme: () => {
-    /* TODO(KD3-337): 테마 트리거 연결 */
-  },
-  community: () => {
-    /* TODO(KD3-337): 커뮤니티 트리거 연결 */
-  },
-  github: () => {
-    /* TODO(KD3-337): GitHub 트리거 연결 */
-  },
-  apply: () => {
-    /* TODO(KD3-337): 지원 트리거 연결 */
-  },
-};
-
-const navigation = [
-  { href: '/', label: 'Home' },
-  { href: '/blog', label: 'Blog' },
-  { href: '/apply', label: 'Apply' },
-];
+import { applyUrl, teamGithub, teamName } from '../../lib/site';
 
 export default function SiteHeader() {
   const pathname = usePathname();
@@ -40,7 +16,11 @@ export default function SiteHeader() {
         label='주 메뉴'
         className={styles.navigation}
         heading={
-          <Link href='/' aria-label={`${teamName} 홈`} className={styles.brand}>
+          <Link
+            href='/blog'
+            aria-label={`${teamName} 블로그`}
+            className={styles.brand}
+          >
             <Image
               src='/images/logo-placeholder.svg'
               width={32}
@@ -49,50 +29,31 @@ export default function SiteHeader() {
             />
           </Link>
         }
-        centerContent={navigation.map(item => (
+        centerContent={
           <TopNavItem
-            key={item.href}
             as={Link}
-            href={item.href}
-            label={item.label}
-            isSelected={
-              item.href === '/'
-                ? pathname === '/'
-                : pathname.startsWith(item.href)
-            }
+            href='/blog'
+            label='Blog'
+            isSelected={pathname === '/blog' || pathname.startsWith('/blog/')}
           />
-        ))}
+        }
         endContent={
           <div className={styles.actions}>
-            {(
-              [
-                ['search', '검색', 'search'],
-                ['theme', '테마 변경', 'moon'],
-                ['community', '커뮤니티', 'heart'],
-                ['github', 'GitHub', 'code'],
-              ] as const
-            ).map(([action, label, icon]) => (
-              <IconButton
-                key={action}
-                label={label}
-                variant='ghost'
-                size='sm'
-                icon={
-                  <Image
-                    src={`/icons/${icon}.svg`}
-                    alt=''
-                    width={16}
-                    height={16}
-                  />
-                }
-                onClick={headerActions[action]}
-              />
-            ))}
+            <IconButton
+              label='GitHub'
+              variant='ghost'
+              size='sm'
+              icon={
+                <Image src='/icons/code.svg' alt='' width={16} height={16} />
+              }
+              href={teamGithub}
+            />
             <Button
               label='Apply'
               variant='primary'
               size='sm'
-              onClick={headerActions.apply}
+              href={applyUrl}
+              className={styles.apply}
             />
           </div>
         }
