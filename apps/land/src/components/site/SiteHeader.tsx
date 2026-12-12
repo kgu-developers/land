@@ -6,7 +6,7 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 
 import * as styles from './SiteHeader.css';
-import { applyUrl, teamGithub, teamName } from '../../lib/site';
+import { applyUrl, teamGithub, teamLogo, teamName } from '../../lib/site';
 
 export default function SiteHeader() {
   const pathname = usePathname();
@@ -21,12 +21,7 @@ export default function SiteHeader() {
             aria-label={`${teamName} 블로그`}
             className={styles.brand}
           >
-            <Image
-              src='/images/logo-placeholder.svg'
-              width={32}
-              height={32}
-              alt=''
-            />
+            <Image src={teamLogo} width={32} height={32} alt='' />
           </Link>
         }
         centerContent={

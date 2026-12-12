@@ -115,12 +115,11 @@ export default async function BlogPage({ searchParams }: Props) {
           </Link>
         ))}
       </nav>
-      <nav aria-label='직군 필터' className={styles.roleFilters}>
-        <span className={styles.filter}>직군</span>
-        {['전체', ...blogRoles].map(item => (
+      <nav aria-label='팀 필터' className={styles.roleFilters}>
+        {blogRoles.map(item => (
           <Link
             key={item}
-            href={pageHref(type, item, 1)}
+            href={pageHref(type, role === item ? '전체' : item, 1)}
             className={styles.filter}
             aria-current={role === item ? 'true' : undefined}
           >
@@ -147,7 +146,7 @@ export default async function BlogPage({ searchParams }: Props) {
           title='아직 등록된 글이 없습니다'
           description={
             type !== '전체' || role !== '전체'
-              ? '글 유형이나 직군 필터를 변경해 보세요.'
+              ? '글 유형이나 팀 필터를 변경해 보세요.'
               : '새로운 이야기가 올라오면 이곳에서 만나볼 수 있습니다.'
           }
         />

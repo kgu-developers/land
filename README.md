@@ -74,4 +74,4 @@ CodeRabbit GitHub App에 한국어 PR 자동 리뷰를 설정했다. 다만 공�
 
 `/terms`, `/privacy`, `/copyright`는 운영 회의 전 초안이다. 랜딩 완성 전에는 블로그만 공개 진입점으로 사용한다. 헤더·푸터 브랜드와 Blog 링크는 /blog로 이동하며 Home/내부 Apply 메뉴는 노출하지 않는다. Apply CTA는 디자인 시스템 Button의 링크 합성으로 외부 지원 폼에 연결한다. /apply도 같은 폼으로 307 이동한다. 목적지는 `apps/land/src/lib/site.ts`의 공개 상수 `applyUrl`이며 환경변수가 아니다. 리다이렉트 경로는 sitemap에서 제외한다.
 
-로고는 기존 이미지를 유지한다. 헤더는 블로그, GitHub 조직, 외부 지원 폼으로 연결한다. 블로그 직군 필터와 편집 예시는 [블로그 운영 가이드](docs/blog-setup.md)를 따른다.
+헤더는 블로그, GitHub 조직, 외부 지원 폼으로 연결한다. 헤더 로고와 브라우저 탭·웹 앱 매니페스트 아이콘은 같은 KD 로고 SVG를 사용한다. 블로그 팀 필터와 편집 예시는 [블로그 운영 가이드](docs/blog-setup.md)를 따른다.

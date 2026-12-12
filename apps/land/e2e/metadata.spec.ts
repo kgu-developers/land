@@ -13,6 +13,31 @@ test('public pages expose metadata', async ({ page }) => {
   });
 });
 
+test('the browser tab and web app manifest serve the KD logo', async ({
+  page,
+  request,
+}) => {
+  await page.goto('/blog');
+  const icon = page.locator('link[rel="icon"]');
+  const manifestLink = page.locator('link[rel="manifest"]');
+  await expect(icon).toHaveAttribute('href', '/images/kd-logo.svg');
+  await expect(manifestLink).toHaveAttribute('href', '/manifest.webmanifest');
+
+  const manifestResponse = await request.get('/manifest.webmanifest');
+  expect(manifestResponse.ok()).toBe(true);
+  const manifest = await manifestResponse.json();
+  expect(manifest).toMatchObject({
+    short_name: 'KD',
+    start_url: '/blog',
+    icons: [
+      { src: '/images/kd-logo.svg', sizes: 'any', type: 'image/svg+xml' },
+    ],
+  });
+  const imageResponse = await request.get(manifest.icons[0].src);
+  expect(imageResponse.ok()).toBe(true);
+  expect(imageResponse.headers()['content-type']).toContain('image/svg+xml');
+});
+
 test('SEO endpoints stay non-indexable without a build-time origin', async ({
   request,
 }) => {

@@ -147,7 +147,10 @@ describe('server role filters', () => {
     expect(
       screen.queryByRole('heading', { name: 'Legacy post' }),
     ).not.toBeInTheDocument();
-    const roles = within(screen.getByRole('navigation', { name: '직군 필터' }));
+    const group = screen.getByRole('navigation', { name: '팀 필터' });
+    const roles = within(group);
+    expect(group).toHaveTextContent(/^FEBE$/);
+    expect(roles.getAllByRole('link')).toHaveLength(2);
     expect(roles.getByRole('link', { name: 'FE' })).toHaveAttribute(
       'aria-current',
       'true',
@@ -187,11 +190,11 @@ describe('server role filters', () => {
         screen.getByRole('heading', { name: 'Legacy post' }),
       ).toBeInTheDocument();
       expect(
-        within(screen.getByRole('navigation', { name: '직군 필터' })).getByRole(
+        within(screen.getByRole('navigation', { name: '팀 필터' })).queryByRole(
           'link',
-          { name: '전체' },
+          { current: 'true' },
         ),
-      ).toHaveAttribute('aria-current', 'true');
+      ).not.toBeInTheDocument();
     },
   );
   it('offers visible filters and useful guidance on no matches', async () => {
@@ -204,10 +207,10 @@ describe('server role filters', () => {
       </SiteProvider>,
     );
     expect(
-      screen.getByText('글 유형이나 직군 필터를 변경해 보세요.'),
+      screen.getByText('글 유형이나 팀 필터를 변경해 보세요.'),
     ).toBeInTheDocument();
     expect(
-      screen.getByRole('navigation', { name: '직군 필터' }),
+      screen.getByRole('navigation', { name: '팀 필터' }),
     ).toBeInTheDocument();
   });
   it('renders role badges in shared card and detail metadata', async () => {
@@ -251,9 +254,9 @@ it('carries category and role on the next page and clears role independently', a
     '/blog?type=%EA%B0%9C%EB%B0%9C&role=FE&page=2',
   );
   expect(
-    within(screen.getByRole('navigation', { name: '직군 필터' })).getByRole(
+    within(screen.getByRole('navigation', { name: '팀 필터' })).getByRole(
       'link',
-      { name: '전체' },
+      { name: 'FE' },
     ),
   ).toHaveAttribute('href', '/blog?type=%EA%B0%9C%EB%B0%9C');
 });

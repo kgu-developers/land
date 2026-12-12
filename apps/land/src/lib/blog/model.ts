@@ -53,7 +53,7 @@ const formFields = [
   '대표 이미지',
   '이미지 설명',
   '태그',
-  '직군',
+  '팀',
   '본문',
 ];
 
@@ -68,11 +68,12 @@ export function parseDiscussionForm(
   let previousField: string | undefined;
   for (const node of nodes) {
     if (node.type !== 'heading' || node.depth !== 3) continue;
-    const label = node.children
+    const heading = node.children
       .map(child => ('value' in child ? child.value : ''))
       .join('')
       .trim();
-    if (formFields[fieldIndex] === '직군' && label === '본문') fieldIndex++;
+    if (formFields[fieldIndex] === '팀' && heading === '본문') fieldIndex++;
+    const label = heading === '직군' ? '팀' : heading;
     if (label !== formFields[fieldIndex]) continue;
     if (previousField) {
       sections[previousField] = markdown
@@ -148,7 +149,7 @@ export function discussionToPost(
     tags: [...new Set(tags)],
     roles: [
       ...new Set(
-        optionalField(fields['직군'])
+        optionalField(fields['팀'])
           .split(',')
           .map(role => role.trim())
           .filter((role): role is BlogRole =>

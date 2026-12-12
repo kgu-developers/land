@@ -97,7 +97,8 @@ test('role and category filters compose, retain URL state and show card/detail b
   page,
 }) => {
   await page.goto('/blog?page=2');
-  const roles = page.getByRole('navigation', { name: '직군 필터' });
+  const roles = page.getByRole('navigation', { name: '팀 필터' });
+  await expect(roles.getByRole('link')).toHaveText(['FE', 'BE']);
   const types = page.getByRole('navigation', { name: '글 유형 필터' });
   await roles.getByRole('link', { name: 'FE', exact: true }).click();
   await expect(page).toHaveURL(/\/blog\?role=FE$/);
@@ -120,12 +121,14 @@ test('role and category filters compose, retain URL state and show card/detail b
   await expect(
     page.locator('main').getByText('BE', { exact: true }),
   ).toBeVisible();
+  await page.goBack();
+  await roles.getByRole('link', { name: 'BE', exact: true }).click();
+  await expect(page).toHaveURL(/\/blog\?type=[^&]+$/);
+  await expect(page.locator('main article')).toHaveCount(3);
   for (const query of ['role=unknown', 'role=FE&role=BE']) {
     await page.goto('/blog?' + query);
     await expect(page.locator('main article')).toHaveCount(6);
-    await expect(
-      roles.getByRole('link', { name: '전체', exact: true }),
-    ).toHaveAttribute('aria-current', 'true');
+    await expect(roles.locator('[aria-current=true]')).toHaveCount(0);
     await expect(
       page.getByRole('heading', { name: '함께 만드는 페이지 7' }),
     ).toBeVisible();

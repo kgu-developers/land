@@ -44,8 +44,8 @@ body:
   - type: dropdown
     id: role
     attributes:
-      label: 직군
-      description: 선택 항목입니다. 해당하는 직군이 없으면 비워 두세요.
+      label: 팀
+      description: 선택 항목입니다. 해당하는 팀이 없으면 비워 두세요.
       options:
         - FE
         - BE

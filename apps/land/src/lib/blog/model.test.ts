@@ -112,7 +112,7 @@ describe('Discussion publication contract', () => {
   });
 });
 
-describe('optional role form section', () => {
+describe('optional team form section', () => {
   it.each([
     ['FE', ['FE']],
     ['BE', ['BE']],
@@ -124,14 +124,23 @@ describe('optional role form section', () => {
   ])('maps exact tokens from %s without changing markdown', (value, roles) => {
     const body = discussionFixture.body.replace(
       '### 본문',
-      `### 직군\n\n${value}\n\n### 본문`,
+      `### 팀\n\n${value}\n\n### 본문`,
     );
     const post = discussionToPost({ ...discussionFixture, body });
     expect(post?.roles).toEqual(roles);
     expect(post?.tags).toEqual(['Next.js', '협업']);
     expect(post?.content).toBe(discussionToPost(discussionFixture)?.content);
   });
-  it('keeps legacy posts untagged and preserves role headings inside content and fences', () => {
+  it('also recognizes the earlier 직군 heading', () => {
+    const body = discussionFixture.body.replace(
+      '### 본문',
+      '### 직군\n\nFE\n\n### 본문',
+    );
+    expect(discussionToPost({ ...discussionFixture, body })?.roles).toEqual([
+      'FE',
+    ]);
+  });
+  it('keeps legacy posts untagged and preserves team headings inside content and fences', () => {
     const post = discussionToPost(discussionFixture);
     expect(post?.roles).toEqual([]);
     const body =

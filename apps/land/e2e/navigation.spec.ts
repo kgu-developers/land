@@ -18,6 +18,25 @@ test('blog release header links to GitHub and Apply without placeholder controls
     page.locator('footer').locator('a[href="/"], a[href="/apply"]'),
   ).toHaveCount(0);
 });
+test('the KD logo in the header loads and links to the blog', async ({
+  page,
+}) => {
+  await page.goto('/blog');
+  const brand = page.locator('header').getByRole('link', {
+    name: 'kgu developers 블로그',
+  });
+  await expect(brand).toHaveAttribute('href', '/blog');
+  const logo = brand.locator('img');
+  await expect(logo).toHaveAttribute('src', '/images/kd-logo.svg');
+  expect(
+    await logo.evaluate(async image => {
+      if (!(image instanceof HTMLImageElement)) return false;
+      await image.decode();
+      return image.naturalWidth > 0;
+    }),
+  ).toBe(true);
+});
+
 test('the Apply link keeps a readable primary button label at rest and on hover', async ({
   page,
 }) => {
