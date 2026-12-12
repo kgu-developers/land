@@ -8,13 +8,11 @@ export default function SiteFooter() {
   return (
     <footer className={styles.footer}>
       <div className={styles.row}>
-        <Link href='/' className={styles.brand}>
+        <Link href='/blog' className={styles.brand}>
           {teamName}
         </Link>
         <nav aria-label='푸터 메뉴' className={styles.links}>
-          <Link href='/'>Home</Link>
           <Link href='/blog'>Blog</Link>
-          <Link href='/apply'>Apply</Link>
         </nav>
         <div className={styles.social}>
           <a

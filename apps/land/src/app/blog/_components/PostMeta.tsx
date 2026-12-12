@@ -1,4 +1,4 @@
-import { Avatar } from '@aics/design-system';
+import { Avatar, Badge } from '@aics/design-system';
 
 import * as styles from './blog.css';
 import { formatPostDate, type BlogPost } from '../../../lib/blog/model';
@@ -17,6 +17,9 @@ export default function PostMeta({ post }: { post: BlogPost }) {
       <time dateTime={post.createdAt}>{formatPostDate(post.createdAt)}</time>
       <span aria-hidden='true'>·</span>
       <span>{post.readingMinutes}분 읽기</span>
+      {post.roles.map(role => (
+        <Badge key={role} label={role} />
+      ))}
     </div>
   );
 }

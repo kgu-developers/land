@@ -29,3 +29,7 @@ export const actions = style({
   alignItems: 'center',
   gap: tokens.spacing[1],
 });
+export const apply = style({
+  color: tokens.color['on-accent'],
+  ':focus-visible': { outlineColor: tokens.color.accent },
+});

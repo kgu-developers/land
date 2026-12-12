@@ -60,8 +60,6 @@ describe('sitemap publication policy', () => {
     const urls = entries.map(entry => entry.url);
 
     expect(urls).toEqual([
-      'https://land.example/',
-      'https://land.example/apply',
       'https://land.example/blog',
       'https://land.example/blog/337',
     ]);

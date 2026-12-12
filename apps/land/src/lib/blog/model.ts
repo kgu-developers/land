@@ -4,6 +4,8 @@ import { unified } from 'unified';
 export const blogTypes = ['소식', '개발', '팀 이야기'] as const;
 export const defaultBlogCover = '/images/blog-cover.svg';
 export const defaultBlogOpenGraphImage = '/images/blog-cover-og.png';
+export const blogRoles = ['FE', 'BE'] as const;
+export type BlogRole = (typeof blogRoles)[number];
 export type BlogType = (typeof blogTypes)[number];
 export type BlogPost = {
   number: number;
@@ -13,6 +15,7 @@ export type BlogPost = {
   cover: string;
   coverAlt: string;
   tags: string[];
+  roles: BlogRole[];
   content: string;
   author: { login: string; avatarUrl: string; url: string };
   createdAt: string;
@@ -50,6 +53,7 @@ const formFields = [
   '대표 이미지',
   '이미지 설명',
   '태그',
+  '팀',
   '본문',
 ];
 
@@ -61,19 +65,22 @@ export function parseDiscussionForm(
   const sections: Record<string, string> = {};
   let fieldIndex = 0;
   let contentStart = 0;
+  let previousField: string | undefined;
   for (const node of nodes) {
     if (node.type !== 'heading' || node.depth !== 3) continue;
-    const label = node.children
+    const heading = node.children
       .map(child => ('value' in child ? child.value : ''))
       .join('')
       .trim();
+    if (formFields[fieldIndex] === '팀' && heading === '본문') fieldIndex++;
+    const label = heading === '직군' ? '팀' : heading;
     if (label !== formFields[fieldIndex]) continue;
-    const previousField = formFields[fieldIndex - 1];
     if (previousField) {
       sections[previousField] = markdown
         .slice(contentStart, node.position?.start.offset)
         .trim();
     }
+    previousField = label;
     contentStart = node.position?.end.offset ?? 0;
     fieldIndex++;
     if (label === '본문') {
@@ -140,6 +147,16 @@ export function discussionToPost(
     cover,
     coverAlt: coverAlt || 'kgu developers 블로그 기본 커버',
     tags: [...new Set(tags)],
+    roles: [
+      ...new Set(
+        optionalField(fields['팀'])
+          .split(',')
+          .map(role => role.trim())
+          .filter((role): role is BlogRole =>
+            blogRoles.includes(role as BlogRole),
+          ),
+      ),
+    ],
     content,
     author: discussion.author,
     createdAt: discussion.createdAt,
@@ -161,9 +178,13 @@ export function selectPosts(
   type: string,
   page: number,
   pageSize = 6,
+  role: BlogRole | '전체' = '전체',
 ) {
-  const filtered =
-    type === '전체' ? posts : posts.filter(post => post.type === type);
+  const filtered = posts.filter(
+    post =>
+      (type === '전체' || post.type === type) &&
+      (role === '전체' || post.roles.includes(role)),
+  );
   const totalPages = Math.max(1, Math.ceil(filtered.length / pageSize));
   const currentPage = Math.max(1, Math.min(page, totalPages));
   return {
